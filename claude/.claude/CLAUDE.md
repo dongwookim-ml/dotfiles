@@ -28,20 +28,21 @@ When writing or editing academic manuscripts in `.tex`:
 
 ## Storage Policy on the ai2 Slurm Cluster
 
-Applies when working on `ai2` (`gsai-login-2`). Ignore elsewhere.
+Applies when working on `ai2` (`gsai-login-2`). Ignore elsewhere. Paths changed on
+2026-12-11; `/home1`, `/home`, `/scratch`, and `/public-dataset` no longer exist.
 
-| Path | Purpose | Limit |
-|------|---------|-------|
-| `/home1/dongwookim` | Home dir. Work environment, IDE, Slurm jobs only. | **500GB** |
-| `/home/dongwookim` | Data storage. Datasets, models, checkpoints. | No limit (request expansion) |
-| `/public-dataset` | Read-only large datasets. | No limit |
-| `/scratch` | Temporary downloads and staging. | Small, clean up immediately |
-| `/local-data/user-data` | GPU node temp storage. Auto-deleted after the Slurm job ends. | ~3.5-7T |
+| Path | Purpose | Limit (space / files) |
+|------|---------|-----------------------|
+| `/login2-home/dongwookim` | `$HOME` on the login node. SSD. Shell, IDE, Claude Code, caches. Not visible to jobs. | 100GB / 1M |
+| `/login2-data/dongwookim` | Code, conda envs, logs that jobs need. Mounted as `$HOME` on GPU nodes. | **500GB / 200k** |
+| `/data-store1/dongwookim` | Datasets, models, checkpoints. | 1TB / 100k per TB (expandable) |
+| `/shared-data` | Read-only shared datasets. | none |
+| `/login-scratch` | Temporary downloads and staging. | Small, clean up immediately |
+| `/local-data/user-data` | GPU node temp storage. Auto-deleted after the Slurm job ends. | ~0.5-7T |
 
-1. Never store large data in the home directory. Datasets, checkpoints, and models go in `/home/dongwookim`, not `/home1/dongwookim`.
-2. Download external data to `/scratch` first, then move it to the right location. Delete from `/scratch` immediately after.
-3. Minimize file count. Bundle small files with `tar`. Many small files degrade NFS performance for every user.
-4. Warn the user if an operation risks exceeding the 500GB home directory limit.
-5. GPU node temp data in `/local-data/user-data` is deleted after each Slurm job. Copy results out before the job ends.
-6. Prefer `/home/dongwookim` over `/home1/dongwookim` when suggesting locations for data files.
-
+1. Never store large data under the homes. Datasets, checkpoints, and models go in `/data-store1/dongwookim`.
+2. Anything a Slurm job reads (code, envs, configs) must be under `/login2-data`, not the login SSD home.
+3. Download external data to `/login-scratch` first, then move it. Delete from `/login-scratch` immediately after.
+4. Minimize file count. File-count quotas are enforced from 2027-02-28. Bundle small files with `tar` and clear caches.
+5. Warn the user if an operation risks exceeding a space or file-count limit. Check with `quota -s`.
+6. GPU node temp data in `/local-data/user-data` is deleted after each Slurm job. Copy results out before the job ends.

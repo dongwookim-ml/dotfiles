@@ -1,6 +1,6 @@
 ---
 name: slurm-monitor
-description: Monitor Slurm cluster resources and dynamically schedule GPU jobs. Checks job status, optimizes parallelism across partitions, enforces -q hpgpu for A100/H200 partitions, and prioritizes non-scarce GPU resources.
+description: Monitor Slurm cluster resources and dynamically schedule GPU jobs. Checks job status, optimizes parallelism across partitions, enforces -q hpgpu for A100/H200/B200 partitions, and prioritizes non-scarce GPU resources.
 ---
 
 # Slurm Resource Monitor & Job Scheduler
@@ -16,11 +16,15 @@ Monitor the cluster and dynamically schedule experiments to maximize GPU utiliza
 3. **Partition constraints**: When submitting jobs to any of these partitions, **always** append `-q hpgpu` to the submission command:
    - A100-40GB
    - A100-80GB
-   - H200
+   - H200, H200-ZT, H200-PCIe-ZT
+   - B200-ZT
 
-4. **Resource prioritization**: Treat A100 and H200 partitions as **scarce resources** — they consume user priority quotas very quickly. Follow this priority order:
-   - **First**: Use other available GPU partitions (e.g., V100, RTX, L40, etc.)
-   - **Last resort**: A100 and H200 partitions, only when other GPUs are insufficient or unavailable
+   `4A100` is the exception: it takes `-q 4a100`. CPU-only partitions
+   (`cpu-max8`, `cpu-max10`, `cpu-max24`) take `-q nogpu`.
+
+4. **Resource prioritization**: Treat A100, H200, and B200 partitions as **scarce resources** — they consume user priority quotas very quickly. Follow this priority order:
+   - **First**: Use other available GPU partitions (e.g., RTX3090, RTXA5000, RTXA6000, RTX6000ADA, L40S, RTXPro6000)
+   - **Last resort**: A100, H200, and B200 partitions, only when other GPUs are insufficient or unavailable
 
 5. **Report**: After each check, summarize:
    - Current cluster utilization (running jobs, available GPUs by partition)

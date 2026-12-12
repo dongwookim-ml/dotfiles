@@ -17,7 +17,7 @@ a login. Moving data between them means copying it (see Section 6).
 | Pool | Access | Scheduler | GPUs | Shared storage |
 |------|--------|-----------|------|----------------|
 | **Interactive nodes** `a`..`i` | direct `ssh` | none (manual) | 55 GPUs, 2080Ti / 3090 / A5000 / A6000 | NFS `/data_seoul` |
-| **Slurm cluster** `ai2` | `ssh` then `sbatch`/`srun` | Slurm 24.11 | ~700 GPUs, 2080Ti to H200 | `/home1`, `/home` |
+| **Slurm cluster** `ai2` | `ssh` then `sbatch`/`srun` | Slurm 24.11 | ~780 GPUs on n1-n126, 2080Ti to B200 | `/login2-home`, `/login2-data`, `/data-store1` |
 
 `seoul` (alias `s`, also reachable as `stail`/`bypass`) is the **jump host and
 NFS server**. It has no GPUs. It exports `/data` to the interactive nodes and is
@@ -130,35 +130,60 @@ submit jobs; you do not SSH to compute nodes directly.
 ssh ai2
 ```
 
-### Storage (two tiers, separate quotas)
+### Storage
 
-| Path | Backing | Quota | Use for |
-|------|---------|-------|---------|
-| `/home1/dongwookim` | local `sdb1` | **500 GB** | code, conda envs, small files (this is `$HOME`) |
-| `/home/dongwookim` | NFS `192.168.10.254` | **1000 GB** | datasets, checkpoints, large files |
+The cluster was reorganized on 2026-12-11. The old paths `/home1`, `/home`,
+`/scratch`, and `/public-dataset` no longer exist. `ai2` is `gsai-login-2`, and
+logins are allowed only on the node that holds your home, so use `ai2` only.
 
-Keep your environment and repositories in `/home1` and put bulk data in `/home`.
-Neither is connected to the Seoul NFS.
+| Path | Backing | Quota (space / files) | Use for |
+|------|---------|-----------------------|---------|
+| `/login2-home/dongwookim` | login-node SSD, not shared | 100 GB / 1M | `$HOME` on the login node: shell, IDE, Claude Code, caches |
+| `/login2-data/dongwookim` | login-node disk, NFS to GPU nodes | 500 GB / 200k | code, conda envs, logs: anything a job must read (was `/home1`) |
+| `/data-store1/dongwookim` | NFS `192.168.10.254` | 1000 GB / 100k per TB | datasets, checkpoints, large files (was `/home`) |
+| `/data-store2` | NFS | on request | second bulk tier, being added |
+| `/shared-data` | NFS, read-only | none | shared datasets (was `/public-dataset`) |
+| `/login-scratch` | login-node disk, not shared | none | temporary downloads; clean up right after (was `/scratch`) |
+| `/local-data/user-data` | GPU-node local disk | none, ~0.5-7 TB | per-job staging; deleted when the job ends |
+
+On GPU nodes `$HOME` is also `/login2-home/dongwookim`, but there it is a mount of
+`/login2-data/dongwookim`. The login-node SSD home is invisible to jobs, so
+environments and code that jobs use must live under `/login2-data`.
+
+File-count limits apply from 2027-02-28: 200k files on `/login2-data` and 100k
+per TB on `/data-store1`. Check with `quota -s`. Tar directories of small files
+and clean caches before then.
+
+Neither tier is connected to the Seoul NFS.
 
 ### Partitions and GPU types
 
-Select the GPU type by choosing the partition. Current partitions (from `sinfo`):
+Select the GPU type by choosing the partition. Node numbers were renumbered on
+2026-12-11. Current partitions (from `sinfo`):
 
 | Partition | GPU type | VRAM | Nodes x GPUs | QOS needed |
 |-----------|----------|------|--------------|------------|
 | `RTX2080Ti` | RTX 2080 Ti | 11 GB | n1-6 (6-8 each) | `normal` |
 | `TITANRTX` | Titan RTX | 24 GB | n7 x4 | `normal` |
-| `RTX3090` | RTX 3090 | 24 GB | n8-34 (4-8 each) | `normal` |
-| `A5000` | RTX A5000 | 24 GB | n35-41 x8 | `normal` |
-| `A6000` | RTX A6000 | 48 GB | n42-46,60 x8 | `normal` |
-| `RTX4090` | RTX 4090 | 24 GB | n71-75 x4 | `normal` |
-| `RTX6000ADA` | RTX 6000 Ada | 48 GB | n61-70 x8 | `normal` |
-| `L40S` | L40S | 48 GB | n81-86 x8 | `normal` |
-| `A100-40GB-PCIe` | A100 PCIe | 40 GB | n47-48 x4 | `normal` |
-| `A100-40GB` / `4A100` | A100 SXM4 | 40 GB | n49-50 x8 | **`hpgpu`** |
-| `A100-80GB` | A100 SXM4 | 80 GB | n51-59,76-80 x8 | **`hpgpu`** |
-| `H200` | H200 | 141 GB | n87-88 x8 | **`hpgpu`** |
-| `H200-ZT` / `H200-PCIe-ZT` | H200 | 141 GB | n89-92 x8 | **`hpgpu`** |
+| `RTX3090` | RTX 3090 | 24 GB | n8-63 (2, 4, or 8 each) | `normal` |
+| `RTX4090` | RTX 4090 | 24 GB | n64-68 x4 | `normal` |
+| `RTXA5000` | RTX A5000 | 24 GB | n69-75 x8 | `normal` |
+| `RTXA6000` | RTX A6000 | 48 GB | n76-81 x8 | `normal` |
+| `RTX6000ADA` | RTX 6000 Ada | 48 GB | n82-91 x8 | `normal` |
+| `L40S` | L40S | 48 GB | n92-97 x8 | `normal` |
+| `RTXPro6000` | RTX Pro 6000 | 96 GB | n98-101 x8 | `normal` |
+| `A100-40GB-PCIe` | A100 PCIe | 40 GB | n102-103 x4 | `normal` |
+| `4A100` | A100 SXM4 | 40 GB | n104 x8 | **`4a100`** |
+| `A100-40GB` | A100 SXM4 | 40 GB | n105 x7 | **`hpgpu`** |
+| `A100-80GB` | A100 SXM4 | 80 GB | n106-119 x8 | **`hpgpu`** |
+| `H200-PCIe-ZT` | H200 NVL | 141 GB | n120-121 x8 | **`hpgpu`** |
+| `H200-ZT` / `H200` | H200 | 141 GB | n122-125 x8 | **`hpgpu`** |
+| `B200-ZT` | B200 | 180 GB | n126 x8 | **`hpgpu`** |
+
+CPU-only partitions need `--qos=nogpu`: `cpu-max10` (n1-6, 10 cores/node),
+`cpu-max24` (n7), and `cpu-max8` (n8-46, 8 cores/node). They share nodes with the
+GPU partitions above. CPU time there is charged 1.5x the same core in a GPU
+partition.
 
 Account limits (verified with `scontrol show partition` and `sacctmgr`):
 
@@ -166,13 +191,14 @@ Account limits (verified with `scontrol show partition` and `sacctmgr`):
   for longer runs.
 - Total GPU cap across all your running jobs: **64 GPUs** (`GrpTRES gres/gpu=64`).
 - `hpgpu` QOS caps you at **16 GPUs per user** and is **required** for the A100
-  SXM4 partitions (`A100-40GB`, `A100-80GB`, `4A100`) and **all H200 partitions**.
-  Add `--qos=hpgpu` there. The ZT partitions also accept a `zt` QOS this account
-  does not have; use `hpgpu`.
+  SXM4 partitions `A100-40GB` and `A100-80GB`, all H200 partitions, and
+  `B200-ZT`. Add `--qos=hpgpu` there. The ZT partitions also accept a `zt` QOS
+  this account does not have; use `hpgpu`. `4A100` takes only the `4a100` QOS.
 - `add_hpgpu` is a variant of `hpgpu` with a 1-day MaxWall.
 - Default QOS is `normal`; you also have `4a100` and `nogpu`.
-- A100 and H200 consume priority quickly. Prefer `RTX3090`, `A5000`, `A6000`,
-  `L40S`, or `RTX6000ADA` when they fit, and reserve A100/H200 for jobs that
+- A100, H200, and B200 consume priority quickly. Prefer `RTX3090`, `RTXA5000`,
+  `RTXA6000`, `L40S`, `RTX6000ADA`, or `RTXPro6000` when they fit, and reserve
+  A100/H200/B200 for jobs that
   actually need the VRAM or bandwidth.
 
 ### CUDA modules
@@ -186,7 +212,7 @@ module load cuda/12.4
 ### Interactive session
 
 ```bash
-srun -p A6000 --gres=gpu:1 -c 8 --mem=64G --pty bash
+srun -p RTXA6000 --gres=gpu:1 -c 8 --mem=64G --pty bash
 # A100-80GB needs hpgpu:
 srun -q hpgpu -p A100-80GB --gres=gpu:4 -c 16 --mem=200G --pty bash
 ```
@@ -202,10 +228,10 @@ srun -q hpgpu -p A100-80GB --gres=gpu:4 -c 16 --mem=200G --pty bash
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=200G
 #SBATCH --time=1-00:00:00
-#SBATCH --output=/home/dongwookim/logs/%x-%j.out
+#SBATCH --output=/login2-data/dongwookim/logs/%x-%j.out
 
 module load cuda/12.4
-source ~/miniconda3/etc/profile.d/conda.sh   # or your env init
+source /login2-data/dongwookim/miniconda3/etc/profile.d/conda.sh
 conda activate <env>
 
 srun python train.py
@@ -274,7 +300,8 @@ Rules that keep the GPUs fed:
    the exact pattern this section exists to avoid.
 
 The same logic applies on the Slurm cluster: prefer packed formats, stage to
-node-local scratch, avoid small-file storms on the shared filesystems.
+`/local-data/user-data/$USER` at job start, avoid small-file storms on the
+shared filesystems. The file-count quotas make this mandatory there.
 
 ---
 
@@ -286,10 +313,10 @@ many files.
 
 ```bash
 # Seoul NFS  ->  Slurm cluster (big data tier)
-rsync -az --info=progress2 /data/dongwoo/datasets/set.tar ai2:/home/dongwookim/datasets/
+rsync -az --info=progress2 /data/dongwoo/datasets/set.tar ai2:/data-store1/dongwookim/datasets/
 
 # Pull results back
-rsync -az ai2:/home/dongwookim/runs/exp1/ /data/dongwoo/runs/exp1/
+rsync -az ai2:/data-store1/dongwookim/runs/exp1/ /data/dongwoo/runs/exp1/
 ```
 
 `rsync -z` compresses on the wire. For a directory of many small files, `tar`
@@ -312,11 +339,13 @@ Interactive    ssh a|b|c|d|e|f|g|h|i     (55 GPUs, no scheduler)
 
 Slurm          ssh ai2   (or the mcp__slurm__* tools in Claude Code)
   submit         sbatch job.sh   |  srun ... --pty bash
-  A100 SXM4 + H200   add --qos=hpgpu  (16 GPU/user; 64 GPU total; 3-day MaxTime)
-  scarce         use RTX3090/A5000/A6000/L40S first, A100/H200 last
+  A100 SXM4, H200, B200   add --qos=hpgpu  (16 GPU/user; 64 GPU total; 3-day MaxTime)
+  4A100          --qos=4a100     cpu-only: cpu-max8|10|24 with --qos=nogpu
+  scarce         use RTX3090/RTXA5000/RTXA6000/L40S first, A100/H200/B200 last
   modules        module load cuda/12.4     (11.0 .. 13.2 available)
-  code/env       /home1/dongwookim  (500 GB)
-  data/ckpt      /home/dongwookim   (1000 GB)
+  shell/IDE      /login2-home/dongwookim  (100 GB SSD, login node only)
+  code/env/logs  /login2-data/dongwookim  (500 GB, 200k files; $HOME on GPU nodes)
+  data/ckpt      /data-store1/dongwookim  (1000 GB)
 
 Golden rule    pack datasets into few large files, stage to local disk,
                never stream thousands of small files off NFS.

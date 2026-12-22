@@ -63,7 +63,6 @@
   "enabledPlugins": {
     "github@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
-    "humanize-korean@im-not-ai": true,
     "cc-gemini-plugin@cc-gemini-plugin": true,
     "caveman@caveman": false
   },
@@ -72,12 +71,6 @@
       "source": {
         "source": "github",
         "repo": "openai/codex-plugin-cc"
-      }
-    },
-    "im-not-ai": {
-      "source": {
-        "source": "github",
-        "repo": "epoko77-ai/im-not-ai"
       }
     },
     "cc-gemini-plugin": {

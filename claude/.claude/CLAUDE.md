@@ -35,3 +35,4 @@ Applies when working on `ai2` (`gsai-login-2`). Ignore elsewhere. Paths changed 
 4. Minimize file count. File-count quotas are enforced from 2027-02-28. Bundle small files with `tar` and clear caches.
 5. Warn the user if an operation risks exceeding a space or file-count limit. Check with `quota -s`.
 6. GPU node temp data in `/local-data/user-data` is deleted after each Slurm job. Copy results out before the job ends.
+7. IDE and AI tool directories stay as real directories in the login home: `~/.claude`, `~/.codex`, `~/.local`, `~/.vscode-server`, `~/.cursor-server`, and their installs, extensions, caches, and logs. Never symlink them to `/login2-data`. Admin notice, 2026-12-23. Jobs on GPU nodes see the separate `/login2-data` copies instead.

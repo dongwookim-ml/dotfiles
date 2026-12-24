@@ -14,6 +14,54 @@
     ]
   },
   "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/slack-input-notify.sh\"",
+            "async": true
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"$HOME/Workspace/texview/texview.py\" ]; then jq -c 'select((.tool_input.file_path // \"\") | endswith(\".tex\")) | {hookSpecificOutput: {hookEventName: \"PostToolUse\", additionalContext: (\"LaTeX source changed: \" + .tool_input.file_path + \". Once you have finished editing in this turn, use the latex-preview skill to compile the document this file belongs to and show the user the PDF. Do this once after the last edit, not after every edit.\")}}'; fi"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "ExitPlanMode",
@@ -25,14 +73,32 @@
             "statusMessage": "Codex reviewing plan..."
           }
         ]
-      }
-    ],
-    "UserPromptSubmit": [
+      },
       {
         "hooks": [
           {
             "type": "command",
-            "command": "sid=$(python3 -c 'import sys,json;print(json.load(sys.stdin).get(\"session_id\",\"default\"))'); date +%s > \"/tmp/claude-turn-start-$sid\""
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
           }
         ]
       }
@@ -46,31 +112,67 @@
             "async": true
           }
         ]
-      }
-    ],
-    "Notification": [
+      },
       {
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.claude/hooks/slack-input-notify.sh\"",
-            "async": true
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sid=$(python3 -c 'import sys,json;print(json.load(sys.stdin).get(\"session_id\",\"default\"))'); date +%s > \"/tmp/claude-turn-start-$sid\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
           }
         ]
       }
     ]
   },
   "enabledPlugins": {
-    "github@claude-plugins-official": true,
-    "swift-lsp@claude-plugins-official": true,
+    "caveman@caveman": false,
     "cc-gemini-plugin@cc-gemini-plugin": true,
-    "caveman@caveman": false
+    "eli5@claude-community": true,
+    "github@claude-plugins-official": true,
+    "swift-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
-    "openai-codex": {
+    "caveman": {
       "source": {
         "source": "github",
-        "repo": "openai/codex-plugin-cc"
+        "repo": "JuliusBrussee/caveman"
       }
     },
     "cc-gemini-plugin": {
@@ -79,16 +181,29 @@
         "repo": "thepushkarp/cc-gemini-plugin"
       }
     },
-    "caveman": {
+    "claude-community": {
       "source": {
         "source": "github",
-        "repo": "JuliusBrussee/caveman"
+        "repo": "anthropics/claude-plugins-community"
+      }
+    },
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
       }
     }
   },
   "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    }
+  },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "switchModelsOnFlag": true,
   "remoteControlAtStartup": false,
   "agentPushNotifEnabled": true
 }

@@ -3,17 +3,8 @@
 
 Behavioral guidelines to merge with project-specific instructions.
 
-## Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+## Writing
+Write a manuscript (if asked) in a standard academic style following the conventional practices of ICML, NeurIPS, and ICLR.
 
 ## Storage Policy on the ai2 Slurm Cluster
 

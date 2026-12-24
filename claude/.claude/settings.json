@@ -81,6 +81,16 @@
             "command": "c=\"$HOME/.config/iterm2/cc-status\"; [ -x \"$c\" ] && exec \"$c\"; true"
           }
         ]
+      },
+      {
+        "matcher": "Bash|Grep|Glob|mcp__slurm__run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/no-disk-scan.py\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SessionEnd": [

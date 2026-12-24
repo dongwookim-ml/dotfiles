@@ -1,6 +1,18 @@
 {
   "description": "Personal Codex lifecycle hooks.",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"$HOME/.claude/hooks/no-disk-scan.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "^(Bash|mcp__slurm__(submit_job|run_command))$",

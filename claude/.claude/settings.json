@@ -172,31 +172,10 @@
     ]
   },
   "enabledPlugins": {
-    "caveman@caveman": false,
-    "cc-gemini-plugin@cc-gemini-plugin": true,
-    "eli5@claude-community": true,
     "github@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      }
-    },
-    "cc-gemini-plugin": {
-      "source": {
-        "source": "github",
-        "repo": "thepushkarp/cc-gemini-plugin"
-      }
-    },
-    "claude-community": {
-      "source": {
-        "source": "github",
-        "repo": "anthropics/claude-plugins-community"
-      }
-    },
     "openai-codex": {
       "source": {
         "source": "github",

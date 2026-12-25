@@ -16,12 +16,14 @@ of truth; do not hard-code hosts here or in a command.
 | Host | User | Runs Claude Code | Notes |
 |------|------|------------------|-------|
 | ai2 (gsai-login-2) | dongwookim | yes | Slurm login node. The sync target that matters most. |
-| stail / bypass (seoul) | dongwoo | no | Jump host for a-i and ai2. |
+| stail / bypass (seoul) | dongwoo | yes | Jump host for a-i and ai2. Also runs Codex. |
 | i (istanbul) | dongwoo | no | Lab GPU node. |
 | a-h | dongwoo | no | No clone; skip unless the user asks to bootstrap one. |
 | s, ai, ai3, mllab | - | unknown | Often unreachable without VPN; report timeout, don't retry. |
 
-Homes are NOT shared between machines. Each host needs its own pull.
+Homes are NOT shared between machines. Each host needs its own pull. The one
+shared piece is `~/.claude` on stail and a-i, a symlink to the seoul NFS, so a
+skill or plugin removed there is removed for all of them at once.
 
 ## Procedure
 

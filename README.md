@@ -61,12 +61,13 @@ escape hatch:
 |---------|---------------------------|
 | `zsh/.zshrc` | `~/.zshrc.local` (conda init, tokens, PATH, `SLACK_WEBHOOK_URL`) |
 | `ssh/.ssh/config` | `~/.ssh/config.local` |
-| `claude/.claude/settings.json` | `~/.claude/settings.local.json` (`model`, `statusLine`, `mcpServers`, per-machine permissions) |
+| `claude/.claude/settings.json` | `~/.claude/settings.local.json` (`model`, `statusLine`, per-machine permissions) |
 
 `~/.claude/settings.local.json` takes precedence over the tracked settings, and
 Claude Code writes your permission grants into it, so it stays machine-local on
 its own. Keep `enabledPlugins` and `extraKnownMarketplaces` in the tracked file;
-they are not read from the local one.
+they are not read from the local one. MCP servers live in neither file: register
+them per machine with `claude mcp add -s user`.
 
 ## What's Included
 
@@ -86,11 +87,12 @@ they are not read from the local one.
 - `C-p` files, `<leader>b` buffers, `<leader>rg` ripgrep
 
 ### Claude Code
-- Settings, enabled plugins, status line config
-- Slack notification skill
+- Settings, enabled plugins, global `CLAUDE.md` with the ai2 storage policy
+- Hooks: Codex plan review, Slack notifications, shared-disk scan guard
+- Skills: `dotfiles-sync`, `gpu-experiments`, `slack-notify`
 
 ### Codex
-- Opens the ai2 Slurm monitoring page in the built-in browser after job submission
+- Hooks: shared-disk scan guard, and opening the ai2 Slurm monitor after job submission
 
 ### SSH
 - Host config only (no private keys)

@@ -150,6 +150,11 @@ On GPU nodes `$HOME` is also `/login2-home/dongwookim`, but there it is a mount 
 `/login2-data/dongwookim`. The login-node SSD home is invisible to jobs, so
 environments and code that jobs use must live under `/login2-data`.
 
+IDE and AI tool directories (`~/.claude`, `~/.codex`, `~/.local`,
+`~/.vscode-server`) must be real directories in the login-node home, not symlinks
+into `/login2-data` (admin notice, 2026-12-23). A job on a GPU node therefore sees
+separate copies of them under `/login2-data`.
+
 File-count limits apply from 2027-02-28: 200k files on `/login2-data` and 100k
 per TB on `/data-store1`. Check with `quota -s`. Tar directories of small files
 and clean caches before then.
@@ -165,7 +170,7 @@ Select the GPU type by choosing the partition. Node numbers were renumbered on
 |-----------|----------|------|--------------|------------|
 | `RTX2080Ti` | RTX 2080 Ti | 11 GB | n1-6 (6-8 each) | `normal` |
 | `TITANRTX` | Titan RTX | 24 GB | n7 x4 | `normal` |
-| `RTX3090` | RTX 3090 | 24 GB | n8-63 (2, 4, or 8 each) | `normal` |
+| `RTX3090` | RTX 3090 | 24 GB | n8-63 (2, 4, or 8 each; n46 is 8x A6000) | `normal` |
 | `RTX4090` | RTX 4090 | 24 GB | n64-68 x4 | `normal` |
 | `RTXA5000` | RTX A5000 | 24 GB | n69-75 x8 | `normal` |
 | `RTXA6000` | RTX A6000 | 48 GB | n76-81 x8 | `normal` |
@@ -177,7 +182,8 @@ Select the GPU type by choosing the partition. Node numbers were renumbered on
 | `A100-40GB` | A100 SXM4 | 40 GB | n105 x7 | **`hpgpu`** |
 | `A100-80GB` | A100 SXM4 | 80 GB | n106-119 x8 | **`hpgpu`** |
 | `H200-PCIe-ZT` | H200 NVL | 141 GB | n120-121 x8 | **`hpgpu`** |
-| `H200-ZT` / `H200` | H200 | 141 GB | n122-125 x8 | **`hpgpu`** |
+| `H200-ZT` | H200 | 141 GB | n122-123 x8 | **`hpgpu`** |
+| `H200` | H200 | 141 GB | n124-125 x8 | **`hpgpu`** |
 | `B200-ZT` | B200 | 180 GB | n126 x8 | **`hpgpu`** |
 
 CPU-only partitions need `--qos=nogpu`: `cpu-max10` (n1-6, 10 cores/node),
@@ -185,7 +191,8 @@ CPU-only partitions need `--qos=nogpu`: `cpu-max10` (n1-6, 10 cores/node),
 GPU partitions above. CPU time there is charged 1.5x the same core in a GPU
 partition.
 
-Account limits (verified with `scontrol show partition` and `sacctmgr`):
+Account limits. `sacctmgr` is no longer runnable by users on the login node, so
+the QOS figures below date from before the 2026-12-11 reorganization:
 
 - Every partition has **MaxTime 3 days** (`3-00:00:00`). Checkpoint and resubmit
   for longer runs.
@@ -252,13 +259,15 @@ for partitions with a nonzero idle count.
 
 ### Claude Code integration
 
-- `~/.claude/settings.json` registers a `slurm` MCP server that runs
-  [`slurm-mcp`](https://github.com/dongwookim-ml/slurm-mcp) on `ai2` over SSH.
+- A user-scope `slurm` MCP server runs
+  [`slurm-mcp`](https://github.com/dongwookim-ml/slurm-mcp) on `ai2` over SSH from
+  `/login2-data/dongwookim/slurm-mcp`. It is registered per machine with
+  `claude mcp add -s user slurm -- ssh dongwookim@ai2 '<cd and run>'` and stored in
+  `~/.claude.json`, not in `settings.json`.
   In a Claude Code session the `mcp__slurm__*` tools submit, list, and cancel
   jobs, tail logs, and report GPU availability, with automatic `--qos=hpgpu`
   injection for partitions that need it.
-- Skills: `/gpu-experiments` plans and launches runs across both pools;
-  `/slurm-monitor` watches the cluster and schedules queued experiments.
+- Skill: `/gpu-experiments` plans and launches runs across both pools.
 
 ---
 
@@ -335,7 +344,7 @@ Interactive    ssh a|b|c|d|e|f|g|h|i     (55 GPUs, no scheduler)
   24 GB          c,e,f (3090)  d,h (A5000)
   small          b      = 2080 Ti 11 GB
   env            source /data_seoul/dongwoo/conda_init.sh
-  storage        /data_seoul/dongwoo   (= /data/dongwoo on seoul, 11 TB free)
+  storage        /data_seoul/dongwoo   (= /data/dongwoo on seoul, ~7 TB free)
 
 Slurm          ssh ai2   (or the mcp__slurm__* tools in Claude Code)
   submit         sbatch job.sh   |  srun ... --pty bash

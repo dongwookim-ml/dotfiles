@@ -51,7 +51,7 @@ Use `mcp__slurm__*` tools when available (they auto-inject `--qos=hpgpu`),
 otherwise `ssh ai2` and `sbatch`. Key constraints: `--qos=hpgpu` for A100-SXM4,
 H200, and B200 partitions (`4A100` takes `--qos=4a100`), 16 GPU/user on hpgpu, 64 GPU total, 3-day MaxTime
 (checkpoint and resubmit for longer). Template and partition table are in the
-guide. For recurring monitoring/scheduling, use the `/slurm-monitor` skill.
+guide. Do not cancel or modify jobs the user submitted by hand unless asked.
 
 On ai2, jobs see `/login2-data/dongwookim` as `$HOME`, not the login node's SSD
 home. Keep job code, conda envs, and logs under `/login2-data`.

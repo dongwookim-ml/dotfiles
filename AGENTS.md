@@ -1,10 +1,10 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+This file provides guidance to Codex when working with code in this repository. It mirrors `CLAUDE.md`; keep the two in step.
 
 ## Overview
 
-Personal dotfiles. Each top-level directory mirrors `$HOME`, and `install.sh` symlinks its contents into place. Machines in use: this laptop, `stail` (seoul jump host, Ubuntu 18.04), and `ai2` (Slurm login node, AlmaLinux).
+Personal dotfiles. Each top-level directory mirrors `$HOME`, and `install.sh` symlinks its contents into place. Machines in use: this laptop, `stail` (seoul jump host, Ubuntu 18.04), `i` (lab GPU node), and `ai2` (Slurm login node, AlmaLinux). The list `bin/sync --all` uses is `bin/hosts`.
 
 ## Common Commands
 
@@ -37,10 +37,11 @@ vim +PlugInstall +qall
 - `vim/.vimrc` → `~/.vimrc`
 - `tmux/.tmux.conf` → `~/.tmux.conf`
 - `ssh/.ssh/config` → `~/.ssh/config`
-- `Codex/.Codex/settings.json` → `~/.Codex/settings.json`
+- `claude/.claude/settings.json` → `~/.claude/settings.json`, likewise `CLAUDE.md` and each file in `hooks/`
+- `codex/.codex/hooks.json` → `~/.codex/hooks.json`, likewise each file in `hooks/`
 
-The exception is `Codex/.Codex/skills/<name>`, linked as a whole directory so
-files added inside a skill appear without relinking. `~/.Codex/skills/` itself
+The exception is `claude/.claude/skills/<name>`, linked as a whole directory so
+files added inside a skill appear without relinking. `~/.claude/skills/` itself
 is never linked, since unrelated skills live there too.
 
 Do not reintroduce GNU Stow. It cannot be installed without root on the lab
@@ -58,19 +59,28 @@ original: a `.bak` inside `skills/` is loaded as a duplicate skill.
 | **vim** | vim-plug (auto-bootstraps), Solarized theme, heavy fzf/git integration, Python & LaTeX support |
 | **tmux** | Prefix remapped to `C-a`, TPM for plugins, vim-style navigation |
 | **ssh** | Host aliases only — private keys excluded via .gitignore |
-| **Codex** | Shared settings.json, global AGENTS.md, hooks, and custom skills |
+| **claude** | Shared settings.json, global CLAUDE.md, hooks, and custom skills. The Slack hooks call `skills/slack-notify/scripts/send_notification.py`, so that skill must stay |
+| **codex** | hooks.json and its hook scripts. `~/.codex/config.toml` and `AGENTS.md` are per machine and untracked |
 
 ### Machine-Specific Config
 
 Nothing that varies per machine belongs in a tracked file. Each tool has an
 untracked counterpart: `~/.zshrc.local`, `~/.ssh/config.local`, and
-`~/.Codex/settings.local.json`. Never commit tokens, keys, or webhook URLs.
+`~/.claude/settings.local.json`. Never commit tokens, keys, or webhook URLs.
 
-For Codex, keep `model`, `statusLine`, and `mcpServers` in
-`settings.local.json`; keep `enabledPlugins` and `extraKnownMarketplaces` in the
-tracked `settings.json`, because those two are not read from the local file.
+For Claude Code, keep `model` and `statusLine` in `settings.local.json`; keep
+`enabledPlugins` and `extraKnownMarketplaces` in the tracked `settings.json`,
+because those two are not read from the local file. MCP servers are not read from
+either settings file. Register them per machine with `claude mcp add -s user`,
+which stores them in `~/.claude.json`.
 Anything in a tracked file must work on every machine, so use `$HOME` rather
 than an absolute home path.
+
+`stail` and the GPU nodes `a`..`i` share one `~/.claude`, a symlink to the seoul
+NFS (`/data/dongwoo/.claude`, mounted as `/data_seoul` on the nodes). Its links
+point into `~/dotfiles`, which only `stail` and `i` have, so on `a`..`h` they do
+not resolve. On `ai2`, `~/.claude`, `~/.codex`, and `~/.local` must be real
+directories in the login home, never symlinks into `/login2-data`.
 
 ## Conventions
 
